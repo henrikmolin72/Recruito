@@ -17,6 +17,7 @@ import { scanCvTextForInjection } from "@/lib/screening/cv-injection-scan";
 import { fillEvaluationPrompt } from "@/lib/screening/evaluation-prompt";
 import { fillClientReportPrompt } from "@/lib/screening/client-report-prompt";
 import { isAiUnavailableError } from "@/lib/screening/ai-error";
+import { AI_UI_ENABLED } from "@/lib/ai-visibility";
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
@@ -39,6 +40,10 @@ export async function runCandidateEvaluation(args: {
   setScore: boolean;
 }): Promise<RunEvalResult> {
   const { admin, mandateId, candidateId, actorUserId, setScore } = args;
+
+  // Kill switch: AI is off (see ai-visibility.ts). Bail before any API call so no
+  // credits are spent. Callers already swallow failures; on-demand routes map this.
+  if (!AI_UI_ENABLED) return { ok: false, error: "ai_disabled", status: 503 };
 
   const data = await gatherEvalData(admin, mandateId, candidateId);
   if ("error" in data) return { ok: false, error: data.error, status: 404 };

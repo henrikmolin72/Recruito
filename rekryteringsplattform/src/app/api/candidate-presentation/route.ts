@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { extractMatchScore } from "@/lib/screening/extract-match-score";
 import { buildShareText, parsePresentation } from "@/lib/screening/presentation";
+import { AI_UI_ENABLED } from "@/lib/ai-visibility";
 
 // Replaced /api/generate-shortlist (batch Top-5) 2026-07-10: recruiters present
 // candidates one at a time as soon as they score well, so the client-ready
@@ -51,6 +52,9 @@ async function getAuthenticatedRecruiterContext() {
 
 export async function POST(request: NextRequest) {
   try {
+    // Kill switch: AI is off (see ai-visibility.ts) — no credits spent.
+    if (!AI_UI_ENABLED) return NextResponse.json({ error: "ai_disabled" }, { status: 503 });
+
     const parsedBody = bodySchema.safeParse(await request.json());
     if (!parsedBody.success) {
       return NextResponse.json({ error: "Invalid payload", issues: parsedBody.error.issues }, { status: 400 });
