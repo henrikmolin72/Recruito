@@ -8,6 +8,7 @@ import { BonusBadge } from "@/components/shared/bonus-badge";
 import { DraftRowActions } from "@/components/dashboard/recruiter/draft-row-actions";
 import { DownloadJobDescription } from "@/components/dashboard/recruiter/download-job-description";
 import { PresentationGenerator } from "@/components/screening/presentation-generator";
+import { AI_UI_ENABLED } from "@/lib/ai-visibility";
 import { getRecruiterMandateById, getJobProcessStats } from "@/lib/actions/recruiter";
 import { getJobAnnouncements } from "@/lib/actions/jobs";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -250,7 +251,7 @@ export default async function RecruiterMandateDetailsPage({
                           <Link href={`/recruiter/mandates/${mandate.id}/candidates/${candidate.id}`} className="text-brand-600 hover:text-brand-700 font-medium">
                             {r.openCandidate}
                           </Link>
-                          <PresentationGenerator candidateId={candidate.id} candidateName={candidate.name} />
+                          {AI_UI_ENABLED && <PresentationGenerator candidateId={candidate.id} candidateName={candidate.name} />}
                         </div>
                       )}
                     </td>

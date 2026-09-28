@@ -8,6 +8,7 @@ import { getCandidateScreeningDetail } from "@/lib/actions/admin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getLatestEvaluation } from "@/lib/actions/screening";
 import { AdminScreeningPanel } from "@/components/dashboard/admin/run-screening-button";
+import { AI_UI_ENABLED } from "@/lib/ai-visibility";
 import { CandidateStageHistoryTimeline } from "@/components/dashboard/company/candidate-stage-history-timeline";
 import type { CandidateStageHistory } from "@/types/db-types";
 
@@ -128,6 +129,7 @@ export default async function AdminCandidateDetailPage({
             )}
 
             {/* AI Match — score + full screening report (decision support: reject vs submit) */}
+            {AI_UI_ENABLED && (
             <Section title="AI Match" id="ai-match">
                 {c.mandate_id ? (
                     <AdminScreeningPanel
@@ -147,6 +149,7 @@ export default async function AdminCandidateDetailPage({
                     </>
                 )}
             </Section>
+            )}
 
             {/* Requirement #1 — screening questions */}
             {screeningAnswers.length > 0 && (

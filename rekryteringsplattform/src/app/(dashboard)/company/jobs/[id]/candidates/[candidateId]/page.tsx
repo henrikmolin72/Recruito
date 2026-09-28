@@ -15,6 +15,7 @@ import { CandidatePresentStatusPanel } from "@/components/dashboard/company/cand
 import { CandidateStageHistoryTimeline } from "@/components/dashboard/company/candidate-stage-history-timeline";
 import { CompanyScreeningReport } from "@/components/screening/company-screening-report";
 import { getClientMatchLevel } from "@/lib/screening/match-level";
+import { AI_UI_ENABLED } from "@/lib/ai-visibility";
 import type { CandidateStageHistory } from "@/types/db-types";
 
 async function getCandidate(candidateId: string, jobId: string) {
@@ -169,7 +170,7 @@ export default async function CandidateDetailsPage({ params }: { params: Promise
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4">
-                    {clientMatchLabel && (
+                    {AI_UI_ENABLED && clientMatchLabel && (
                         <div className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
                             <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-widest">
                                 <Sparkles className="h-3 w-3 text-brand-500" /> AI Assessment
