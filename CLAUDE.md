@@ -132,3 +132,23 @@ Before claiming a coding task done:
 
 Trivial edits (typos, comments) skip the gate.
 
+## 9. pstack — standard agent workflow
+
+pstack (poteto/Lauren Tan, upstream `cursor/plugins`) is enabled for this repo via `.claude/settings.json` (`pstack@cursor-plugins`, project scope). Decision: [Decisions/2026-11-29-pstack-standard-workflow.md](Decisions/2026-11-29-pstack-standard-workflow.md).
+
+**When:** every non-trivial coding task (feature, bug fix, refactor, perf, migration, PR babysitting) runs in poteto-mode. Trivial edits (typos, comments, one-line config) skip it.
+
+**How:** `poteto-mode` has `disable-model-invocation`, so the `Skill` tool won't load it. Instead:
+1. Read the plugin's `docs/harness/claude-code.md` (Cursor → Claude Code name mapping), then `skills/poteto-mode/SKILL.md`. Path: `~/.claude/plugins/cache/cursor-plugins/pstack/<version>/`.
+2. Match the task to a playbook in `skills/poteto-mode/playbooks/`, copy its steps into the todo list, follow them.
+3. Read each principle's `skills/principle-*/SKILL.md` before citing it.
+Users can also type `/pstack:poteto-mode <task>` directly.
+
+**Precedence — Recruito rules win on conflict:**
+- §5 overrides pstack's *Never Block on the Human*: auth, security, data model and ambiguous scope still require asking first.
+- §6 guardrails and the §8 gate (`npm run build` + `npm run lint`) are part of pstack's *Prove It Works* — not optional.
+- The "Henrik" canary stays.
+- Steps needing Cursor-only features (Bugbot, Automations, `/deslop` from `cursor-team-kit`) are skipped with one line: `Skipped in Claude Code: <step>. <reason>.`
+
+**Models:** without `~/.claude/rules/pstack-models.md`, pstack uses its defaults (Opus xhigh for code, Gemini panel seat runs on the session model). Run `/pstack:setup-pstack` on a local machine to change budget/models.
+
