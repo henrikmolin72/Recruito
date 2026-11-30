@@ -5,6 +5,14 @@ vi.mock("@/lib/screening/eval-data", () => ({ gatherEvalData: vi.fn() }));
 vi.mock("@/lib/screening/evaluation-prompt", () => ({ fillEvaluationPrompt: vi.fn(() => "PROMPT") }));
 vi.mock("@/lib/screening/extract-match-score", () => ({ extractMatchScore: vi.fn(() => 77) }));
 
+// The kill switch ships as `false`; these tests exercise the AI-on path unless a test flips it.
+const aiFlag = vi.hoisted(() => ({ enabled: true }));
+vi.mock("@/lib/ai-visibility", () => ({
+  get AI_UI_ENABLED() {
+    return aiFlag.enabled;
+  },
+}));
+
 const anthropicCreate = vi.fn();
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
@@ -68,8 +76,20 @@ const baseArgs = (admin: any, setScore: boolean) => ({
 describe("runCandidateEvaluation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    aiFlag.enabled = true;
     process.env.ANTHROPIC_API_KEY = "test-key";
     anthropicCreate.mockResolvedValue({ content: [{ type: "text", text: "REPORT with score" }] });
+  });
+
+  it("returns ai_disabled (503) and touches nothing when the AI kill switch is off", async () => {
+    aiFlag.enabled = false;
+    gather.mockResolvedValue(evalData("cvs/jane.pdf"));
+    const admin = makeAdmin();
+    const res = await runCandidateEvaluation(baseArgs(admin, true));
+    expect(res).toEqual({ ok: false, error: "ai_disabled", status: 503 });
+    expect(gather).not.toHaveBeenCalled();
+    expect(anthropicCreate).not.toHaveBeenCalled();
+    expect(admin.candidatesUpdate).not.toHaveBeenCalled();
   });
 
   it("returns no_cv (422) and never calls the model when the candidate has no CV", async () => {
