@@ -5,6 +5,14 @@ vi.mock("@/lib/screening/eval-data", () => ({ gatherEvalData: vi.fn() }));
 vi.mock("@/lib/screening/evaluation-prompt", () => ({ fillEvaluationPrompt: vi.fn(() => "PROMPT") }));
 vi.mock("@/lib/screening/extract-match-score", () => ({ extractMatchScore: vi.fn(() => 77) }));
 
+// The kill switch ships off; these cases exercise the evaluation itself, so turn it on.
+const aiSwitch = vi.hoisted(() => ({ enabled: true }));
+vi.mock("@/lib/ai-visibility", () => ({
+  get AI_UI_ENABLED() {
+    return aiSwitch.enabled;
+  },
+}));
+
 const anthropicCreate = vi.fn();
 vi.mock("@anthropic-ai/sdk", () => ({
   default: class {
@@ -69,7 +77,18 @@ describe("runCandidateEvaluation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.ANTHROPIC_API_KEY = "test-key";
+    aiSwitch.enabled = true;
     anthropicCreate.mockResolvedValue({ content: [{ type: "text", text: "REPORT with score" }] });
+  });
+
+  it("returns ai_disabled (503) and does no work when the kill switch is off", async () => {
+    aiSwitch.enabled = false;
+    gather.mockResolvedValue(evalData("cvs/jane.pdf"));
+    const admin = makeAdmin();
+    const res = await runCandidateEvaluation(baseArgs(admin, true));
+    expect(res).toEqual({ ok: false, error: "ai_disabled", status: 503 });
+    expect(gather).not.toHaveBeenCalled();
+    expect(anthropicCreate).not.toHaveBeenCalled();
   });
 
   it("returns no_cv (422) and never calls the model when the candidate has no CV", async () => {
