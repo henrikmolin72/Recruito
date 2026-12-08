@@ -1,79 +1,20 @@
 <!-- CANARY:HENRIK:START -->
 # 🐤 Canary — "Henrik"
-**Begin EVERY response with "Henrik" as the first word — every single message, no exceptions: task acknowledgments, task execution, casual back-and-forth, clarifying questions, all of it.** The name is a canary: any response that does NOT start with "Henrik" signals the session is off-track or context has degraded, so Henrik can spot it immediately and hit the brakes before work drifts. Never drop the canary to save tokens.
+Start every reply with "Henrik" as the first word, including short answers and clarifying questions. It's a canary: a reply without it shows the session has lost context, so it can be stopped before the work drifts.
 <!-- CANARY:HENRIK:END -->
 
 # CLAUDE.md
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+## 1–4. Working style
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
-
-## 1. Think Before Coding
-
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
----
+- When a request has several reasonable readings, ask before implementing; if a simpler approach exists, say so.
+- Write the minimum that solves the request: no speculative features, abstractions or configurability.
+- Touch only what the task needs. Mention unrelated dead code instead of deleting it; remove only what your own change orphaned.
+- Turn tasks into checks: a bug fix starts with a test that reproduces it.
 
 ## 5. When to Ask vs. Proceed Autonomously
 
-Karpathy §1 ("stop and ask when unclear") interacts with OMC's autonomous delegation. Reconcile:
+§1–4 ("ask when unclear") interacts with OMC's autonomous delegation. Reconcile:
 
 - **Ask first** when: scope/intent is ambiguous, multiple reasonable interpretations exist, the change touches auth/security/data model, or the user's goal isn't obvious from the request.
 - **Proceed autonomously** when: the target is mechanical and well-defined (rename, typed refactor with clear boundaries, verification passes, doc/test updates following an existing pattern).
@@ -111,14 +52,7 @@ Earned from recent incidents (see commits `071dee6`, `26cfb3f`, `8df1e7a`).
 
 ## 7. Knowledge layout
 
-This repo root is an Obsidian vault. Canonical locations:
-- `Architecture/` — system design (was `files/`, migrated 2026-04-22)
-- `Decisions/` — ADRs, one per decision, dated `YYYY-MM-DD-title.md`
-- `Work-Log/` — weekly/milestone summaries
-- `Dev-Notes/` — runbooks, hot-path docs, gotchas
-- `_index.md` — vault entry point
-
-When making an architectural or tooling choice, write it to `Decisions/` as you decide — do not rely on conversation recall.
+The repo root is an Obsidian vault (entry point `_index.md`). When making an architectural or tooling choice, write it to `Decisions/` as `YYYY-MM-DD-title.md` as you decide — do not rely on conversation recall.
 
 Refresh the dep graph into the vault weekly: `/graphify . --update --obsidian --obsidian-dir .`
 
